@@ -100,3 +100,10 @@ The evaluation command was run on the developer's machine with a free Groq key; 
 ## 7. Results
 
 Final code with the free Groq models: 5 of 8 graded recordings exact and 6 of 8 within one level (target 6 of 8 exact); both quality-issue recordings flagged with no false flags; 36 of 43 examiner remarks reflected (84%); 1.5–5 minutes per class. The Excellent and Good recordings were right in every final run; the misses are the two Weak classes and one Average class, which change with the model's reading of the transcript. Details are in the README and write-up.
+
+## Live testing on the hosted app
+
+- A recording paired with the wrong transcript produced a plausible but wrong report. The app now warns when the transcript runs past the end of the video or when no on-screen name matches a transcript speaker.
+- Usability fixes from live use: confirm before deleting a report, PDF named after the recording and grade, colours kept when printing, a new assessment starts with an empty form, a Remove button for the transcript, an option to forget saved keys and settings, and skipped steps shown as "Not needed" when a transcript is uploaded.
+- A dimly lit teacher was flagged for quality because the face detector rarely found the face. A face that is found occasionally but is very dark now scores presence 2 ("poor light") instead of 1, matching the examiner's "sit where there is light" remark without a quality flag. A face never found still scores 1.
+

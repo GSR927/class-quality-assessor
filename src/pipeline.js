@@ -77,8 +77,8 @@ export async function runAssessment(input, ui) {
     if (vttSegments.length >= 20 && share >= 0.45) {
       segments = vttSegments;
       if (!duration) duration = vttSegments[vttSegments.length - 1].end;
-      ui.stage('audio', 'skipped', 1, 'Using the uploaded transcript');
-      ui.stage('transcribe', 'skipped', 1, `Uploaded transcript: ${vttSegments.length} lines`);
+      ui.stage('audio', 'skipped', 1, 'Skipped: the uploaded Zoom transcript is used instead');
+      ui.stage('transcribe', 'skipped', 1, `Skipped: read ${vttSegments.length} lines from the uploaded transcript`);
     } else {
       ui.log(`The uploaded transcript looks unreliable (English word share ${(share * 100).toFixed(0)}%). Transcribing the audio instead and keeping the transcript's speaker timing.`);
     }
@@ -415,8 +415,9 @@ function buildReport(o) {
   if (final.qualityIssues) {
     for (const k of ['F', 'G']) {
       if (final.scores[k] <= 1) {
-        qualityReasons.push(...proposals[k].reasons);
-        if (ref.dims[k].reason) qualityReasons.push(ref.dims[k].reason);
+        // Measured reasons are specific; the judge's own wording is used only when nothing was measured.
+        if (proposals[k].reasons.length) qualityReasons.push(...proposals[k].reasons);
+        else if (ref.dims[k].reason) qualityReasons.push(ref.dims[k].reason);
       }
     }
   }

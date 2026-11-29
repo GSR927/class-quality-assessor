@@ -169,7 +169,10 @@ details.more .inner { display: grid; gap: 14px; margin-top: 12px; }
 .stage .ico { width: 18px; height: 18px; margin-top: 3px; border: 2px solid var(--line); border-radius: 50%; }
 .stage.running .ico { border-color: var(--ink); border-right-color: transparent; animation: spin 0.9s linear infinite; }
 .stage.done .ico { border-color: var(--exc); background: var(--exc); box-shadow: inset 0 0 0 3px var(--surface); }
-.stage.skipped .ico { border-style: dashed; }
+.stage.skipped .ico { border-color: var(--ink-3); position: relative; }
+.stage.skipped .ico::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; background: var(--ink-3); border-radius: 1px; }
+.stage.skipped .lbl { color: var(--ink-2); }
+.stage.skipped .bar { display: none; }
 .stage.error .ico { border-color: var(--weak); background: var(--weak); }
 .stage .lbl { font-weight: 600; }
 .stage .detail { color: var(--ink-2); font-size: 14px; }

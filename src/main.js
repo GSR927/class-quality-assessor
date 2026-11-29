@@ -39,6 +39,13 @@ function refreshStatus() {
 }
 refreshStatus();
 
+// Two runs that agree settle the grade; a third run is made only when they disagree.
+function runSummary(levels) {
+  if (levels.length < 2) return '1 judge run';
+  if (new Set(levels).size > 1) return `${levels.length} judge runs: ${levels.join(', ')}`;
+  return levels.length === 2 ? `2 judge runs, both ${levels[0]}` : `${levels.length} judge runs, all ${levels[0]}`;
+}
+
 // ---------------------------------------------------------------- home
 async function showHome({ keep = false } = {}) {
   state.controller?.abort();
@@ -256,7 +263,7 @@ async function startRun() {
       const s = stageEls[id];
       if (!s) return;
       s.li.className = `stage ${status}`;
-      if (p != null) { s.bar.style.width = `${Math.round(p * 100)}%`; s.pct.textContent = status === 'running' ? `${Math.round(p * 100)}%` : ''; }
+      if (p != null) { s.bar.style.width = `${Math.round(p * 100)}%`; s.pct.textContent = status === 'running' ? `${Math.round(p * 100)}%` : status === 'skipped' ? 'Not needed' : ''; }
       if (detail) s.detail.textContent = detail;
     },
     log(msg) { log.append(h('p', null, msg)); },
@@ -354,7 +361,7 @@ function showReport(report, file) {
       h('div', { class: 'verdict-meta' },
         g.qualityIssues ? h('span', { class: 'chip quality' }, 'Quality issues detected') : null,
         h('span', null, `Confidence: ${g.confidence}`),
-        h('span', { class: 'muted' }, g.runLevels.length > 1 ? `Judge runs: ${g.runLevels.join(', ')}` : '1 judge run'),
+        h('span', { class: 'muted' }, runSummary(g.runLevels)),
         g.gated ? h('span', { class: 'muted' }, 'Capped at Good: Excellent needs A, B and C at 3 or more') : null,
         g.weakGated ? h('span', { class: 'muted' }, 'Weak: both Opening & rapport and Warmth are 1 or below') : null),
       report.feedback ? h('p', { class: 'feedback' }, report.feedback) : null,

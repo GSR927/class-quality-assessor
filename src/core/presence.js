@@ -154,7 +154,14 @@ export function proposeF(p) {
     reasons.push('8x8 background never detected (teacher camera not clearly identified)');
   }
   if (s.teacher8x8Frames >= 6 && s.faceVisibleShare != null) {
-    if (s.faceVisibleShare < 0.3) {
+    if (s.faceVisibleShare < 0.3 && s.faceVisibleShare > 0 && s.faceLuminance != null && s.faceLuminance < 60) {
+      // The face is found now and then but is very dark: the teacher is on camera in poor light,
+      // which the detector misses most of the time. That is a lighting problem, not a missing face.
+      F = Math.min(F, 2);
+      reasons.push(`Teacher sits in poor light: face hard to see (found in ${Math.round(s.faceVisibleShare * 100)}% of frames, brightness ${s.faceLuminance} of 255)`);
+      const sp = p.spans.faceNotVisible[0];
+      if (sp) evidence.push({ t: sp.start, text: 'Teacher tile too dark to see the face clearly' });
+    } else if (s.faceVisibleShare < 0.3) {
       F = Math.min(F, 1);
       reasons.push(`Teacher's face visible in only ${Math.round(s.faceVisibleShare * 100)}% of the teacher's frames`);
       const sp = p.spans.faceNotVisible[0];

@@ -113,7 +113,10 @@ test('presence proposals: missing face and many audio problems', () => {
     summary: { teacherOnCameraFrames: 40, backgroundShare: 1, any8x8: true, teacher8x8Frames: 40, faceVisibleShare: 0.05, faceLuminance: 20, cameraOffInClassSec: 0, cameraOffDuringScreenShareSec: 0 },
     spans: { noBackground: [], faceNotVisible: [{ start: 100, end: 400 }], cameraOff: [] },
   };
-  assert.equal(proposeF(p).score, 1);
+  // Found now and then but very dark: poor lighting, not a missing face.
+  assert.equal(proposeF(p).score, 2);
+  // Never found at all: the face is not visible.
+  assert.equal(proposeF({ ...p, summary: { ...p.summary, faceVisibleShare: 0, faceLuminance: null } }).score, 1);
   const g = proposeG({ techEpisodes: [{ start: 400, count: 2, text: 'can you hear me', early: false }, { start: 800, count: 1, text: 'can you hear me', early: false }, { start: 1200, count: 1, text: 'not audible', early: false }], awayHits: [] });
   assert.equal(g.score, 1);
   assert.deepEqual(toSpans([{ t: 0, dur: 5 }, { t: 5, dur: 5 }, { t: 30, dur: 5 }]), [{ start: 0, end: 10 }, { start: 30, end: 35 }]);

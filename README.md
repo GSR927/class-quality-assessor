@@ -65,7 +65,7 @@ Final code, Groq free tier (gpt-oss-120b judge), Zoom transcripts, leave-one-out
 | Demos handled (1-on-1 detected, Malayalam transcribed) | ✓ |
 | Under 10 minutes per 60-minute class | 1.5–5 minutes ✓ |
 
-What the misses show: the four Excellent and Good classes were right in every run of the final configuration. The two Weak classes and one Average class depend on how the free model reads the transcript: on a second reading of the same recordings one Weak and the Average class were graded correctly. Stronger models (Claude, OpenAI, Gemini; selectable under Settings) are the most likely fix. Average 2 carries a quality flag because the teacher's face is visible in only 4% of frames, which the examiner also raised ("sit where there is light").
+What the misses show: the four Excellent and Good classes were right in every run of the final configuration. The two Weak classes and one Average class depend on how the free model reads the transcript: on a second reading of the same recordings one Weak and the Average class were graded correctly. Stronger models (Claude, OpenAI, Gemini; selectable under Settings) are the most likely fix. Average 2 was flagged for quality because the face detector found the teacher's face in only 4% of frames. The examiner asked only for better light ("sit where there is light") and raised no quality issue. After this run, a lighting rule was added: a face that is found now and then but is very dark scores presence 2 ("poor light") instead of 1, so this class is no longer flagged. The table shows the run before that change.
 
 ## Run locally
 
