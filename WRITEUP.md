@@ -6,6 +6,6 @@
 
 **What failed.** Pitch "energy", praise counts and talk ratio did not separate levels. The free open models read the same transcript differently between runs, so borderline classes flip. Free-tier quotas made each full evaluation take hours.
 
-**Results** (final code, Groq gpt-oss-120b, leave-one-out, median of 3 judge runs): 5 of 8 graded recordings exact, 6 of 8 within one level; all four Excellent and Good classes correct with no false quality flags; both quality-issue recordings flagged; 36 of 43 examiner remarks reflected (84%); 1.5–5 minutes per class. Both Weak classes were graded too high, and one Average class swings with the model's reading. Below my 6-of-8 target.
+**Results** (final code, Groq gpt-oss-120b, leave-one-out, majority of 3 judge runs): 5 of 8 graded recordings exact, 6 of 8 within one level; all four Excellent and Good classes correct with no false quality flags; both quality-issue recordings flagged; 36 of 43 examiner remarks reflected (84%); 1.5–5 minutes per class. Both Weak classes were graded too high, and one Average class swings with the model's reading. Below my 6-of-8 target.
 
 **Next step.** The app can switch to Claude, OpenAI or Gemini under Settings; a stronger, more consistent judge is the most likely fix for the remaining errors.

@@ -31,7 +31,7 @@ Early evaluation runs showed the AI judge compressing every class into the same 
 - Excellent gate: Excellent also needs A, B and C at 3 or more; otherwise the class is capped at Good.
 - Weak gate: a class with both A and C at 1 or below is Weak, whatever its total. In the examiner's feedback, every Weak class lacked both rapport and a pleasant, energetic manner, while classes with other strengths but one of these gaps were Average.
 - **Quality issues detected** is shown beside the grade when F or G is 1 or below.
-- Confidence: the judge runs up to three times (the third only if the first two disagree). Final scores are the per-dimension median. Agreement gives High; a split gives Medium or Low; a score within 2.5 points of a band edge lowers High to Medium.
+- Confidence: the judge runs up to three times (the third only if the first two disagree). The level most runs gave is the grade, scored with the per-dimension medians of the runs that gave it (all runs when none has a majority). Agreement gives High; a split gives Medium or Low; a score within 2.5 points of a band edge lowers High to Medium.
 
 ## Fairness rules given to the judge
 

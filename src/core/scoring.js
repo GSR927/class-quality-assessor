@@ -66,11 +66,31 @@ const median = (arr) => {
  * Final dimension score = median of runs (half points allowed when two runs split).
  */
 export function combineRuns(runs) {
-  const scores = {};
-  for (const d of DIMENSIONS) scores[d.key] = median(runs.map((r) => r.scores[d.key]));
-  const final = grade(scores);
+  const medians = (rs) => {
+    const out = {};
+    for (const d of DIMENSIONS) out[d.key] = median(rs.map((r) => r.scores[d.key]));
+    return out;
+  };
   const perRun = runs.map((r) => grade(r.scores));
   const levels = perRun.map((g) => g.level);
+  // The level most runs gave wins. Its scores are the per-dimension medians of the runs that
+  // gave it, so a disagreement in different dimensions cannot outvote the majority.
+  const counts = {};
+  for (const l of levels) counts[l] = (counts[l] || 0) + 1;
+  const majority = Object.keys(counts).find((l) => counts[l] > runs.length / 2);
+  let scores = medians(runs);
+  let final = grade(scores);
+  if (majority && final.level !== majority) {
+    const agreeing = runs.filter((_, i) => levels[i] === majority);
+    scores = medians(agreeing);
+    final = grade(scores);
+    if (final.level !== majority) {
+      // Rare: gates can move the medians across a band. Use the middle agreeing run instead.
+      const order = agreeing.map((r, i) => ({ r, s: grade(r.scores).score, i })).sort((x, y) => x.s - y.s);
+      scores = { ...order[Math.floor((order.length - 1) / 2)].r.scores };
+      final = grade(scores);
+    }
+  }
   const agree = levels.filter((l) => l === final.level).length;
   let confidence = 'High';
   if (runs.length === 1) confidence = 'Medium';

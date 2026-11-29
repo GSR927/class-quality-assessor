@@ -106,6 +106,12 @@ test('combineRuns: median scores and confidence from agreement', () => {
   assert.equal(c.confidence, 'Medium');
   const same = combineRuns([mk([4, 4, 4, 4, 4, 4, 4]), mk([4, 4, 4, 4, 4, 4, 4])]);
   assert.equal(same.confidence, 'High');
+  // Live case: Good, Average, Average with the two lower runs disagreeing in different
+  // dimensions. Plain medians gave Good; the majority level must win.
+  const split = combineRuns([mk([3, 4, 1, 4, 1, 2, 4]), mk([3, 3, 1, 4, 1, 2, 4]), mk([3, 4, 1, 1, 1, 2, 4])]);
+  assert.deepEqual(split.runLevels, ['Good', 'Average', 'Average']);
+  assert.equal(split.level, 'Average');
+  assert.equal(split.confidence, 'Medium');
 });
 
 test('presence proposals: missing face and many audio problems', () => {

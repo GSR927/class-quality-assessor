@@ -40,7 +40,7 @@ checklist answers ──► fixed scoring + grading code ──► report
 
 ## Evaluation results
 
-Final code, Groq free tier (gpt-oss-120b judge), Zoom transcripts, leave-one-out calibration (a recording's own example is hidden from the judge), median of up to 3 judge runs:
+Final code, Groq free tier (gpt-oss-120b judge), Zoom transcripts, leave-one-out calibration (a recording's own example is hidden from the judge), up to 3 judge runs, majority level wins (every final level in this table already matched the majority of its runs, so the results are the same under that rule):
 
 | Recording | Examiner | App | Score | A B C D E F G |
 |---|---|---|---|---|
