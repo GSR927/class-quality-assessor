@@ -311,7 +311,7 @@ function showReport(report, file) {
   else {
     const inp = h('input', { type: 'file', accept: 'video/*', 'aria-label': 'Open the recording to enable playback' });
     inp.addEventListener('change', () => inp.files[0] && attachVideo(inp.files[0]));
-    player.append(h('div', { class: 'attach' }, h('div', null, 'The recording is not stored. Open the same file to watch along.'), h('label', { class: 'btn small ghost', style: { color: '#fff', borderColor: '#5b6785' } }, inp, 'Open recording')));
+    player.append(h('div', { class: 'attach' }, h('div', null, 'The video stays on your computer and is not stored with the report. Open the same file to watch along.'), h('label', { class: 'btn small ghost', style: { color: '#fff', borderColor: '#5b6785' } }, inp, 'Open recording')));
   }
   const seek = (t) => {
     if (video) { video.currentTime = Math.max(0, t - 2); video.play().catch(() => {}); player.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -339,6 +339,7 @@ function showReport(report, file) {
         g.gated ? h('span', { class: 'muted' }, 'Capped at Good: Excellent needs A, B and C at 3 or more') : null,
         g.weakGated ? h('span', { class: 'muted' }, 'Weak: both Opening & rapport and Warmth are 1 or below') : null),
       report.feedback ? h('p', { class: 'feedback' }, report.feedback) : null,
+      report.warnings?.length ? h('div', { class: 'warn-box', role: 'alert' }, h('strong', null, 'Check the inputs'), h('ul', null, ...report.warnings.map((w) => h('li', null, w)))) : null,
       g.qualityIssues && report.qualityReasons.length ? h('div', { class: 'quality-box' }, h('strong', null, 'Quality issues detected'), h('ul', null, ...report.qualityReasons.map((r) => h('li', null, r)))) : null),
     radar(report.dims));
 
@@ -440,10 +441,19 @@ function showReport(report, file) {
 
   const toolbar = h('div', { class: 'toolbar' },
     h('button', { class: 'btn small ghost', onclick: () => download(`${report.file.name}.assessment.json`, JSON.stringify(report, null, 2), 'application/json') }, 'Download JSON'),
-    h('button', { class: 'btn small ghost', onclick: () => { selectTab('moments'); dimRows.forEach((r) => r.classList.add('open')); setTimeout(() => window.print(), 50); } }, 'Save as PDF'),
+    h('button', { class: 'btn small ghost', onclick: () => {
+      selectTab('moments');
+      dimRows.forEach((r) => r.classList.add('open'));
+      // The browser names the PDF after the page title, so include the recording and the grade.
+      const title = document.title;
+      document.title = `${report.file.name.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, ' ').trim()} - ${g.level} assessment`;
+      const restore = () => { document.title = title; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      setTimeout(() => window.print(), 50);
+    } }, 'Save as PDF'),
     h('button', { class: 'btn small ghost', onclick: (e) => copyText(toMarkdown(report), e.currentTarget) }, 'Copy summary'),
     h('button', { class: 'btn small ghost', onclick: () => showHome() }, 'Assess another class'),
-    !file && report.id ? h('button', { class: 'btn small ghost', onclick: async () => { await deleteReport(report.id); showHome(); } }, 'Delete report') : null);
+    !file && report.id ? deleteControl(report) : null);
 
   main.append(
     verdict,
@@ -459,8 +469,23 @@ function showReport(report, file) {
           h('div', null, h('h2', { class: 'section-h' }, 'To improve'), h('ul', null, ...(report.improvements.length ? report.improvements : ['—']).map((s) => h('li', null, s))))),
         tabs, panelWrap)),
     h('div', { style: { marginTop: '28px' } }, toolbar),
-    h('p', { class: 'footnote' }, 'How the grade is made: an AI judge scores the seven rubric items from timestamped evidence; fixed code combines them (weights shown beside each item; Excellent 80+, Good 65–79, Average 45–64, Weak below 45; Excellent also needs Opening, Attention and Warmth at 3 or more; a class with Opening and Warmth both at 1 or below is Weak). "Quality issues detected" appears when Professional presence or Technical delivery is 1 or below.'));
+    h('p', { class: 'footnote' }, 'How the grade is made: code measures camera, background, face, homework, recap, goodbye and audio problems; an AI judge answers a yes/no checklist with timestamps; fixed code turns both into the seven rubric scores and combines them (weights shown beside each item; Excellent 80+, Good 65–79, Average 45–64, Weak below 45; Excellent also needs Opening, Attention and Warmth at 3 or more; a class with Opening and Warmth both at 1 or below is Weak). "Quality issues detected" appears when Professional presence or Technical delivery is 1 or below.'));
   dimRows.slice(0, 1).forEach((r) => { r.classList.add('open'); r.querySelector('.dim-head').setAttribute('aria-expanded', 'true'); });
+}
+
+/** Delete button that asks for confirmation in place before deleting. */
+function deleteControl(report) {
+  const wrap = h('span', { class: 'confirm-wrap' });
+  const ask = () => {
+    clear(wrap).append(
+      h('span', { class: 'confirm-q', role: 'alert' }, 'Delete this report from this browser? This cannot be undone.'),
+      h('button', { class: 'btn small danger', onclick: async () => { await deleteReport(report.id); showHome(); } }, 'Delete'),
+      h('button', { class: 'btn small ghost', onclick: idle }, 'Cancel'));
+    wrap.querySelector('.danger').focus();
+  };
+  function idle() { clear(wrap).append(h('button', { class: 'btn small ghost', onclick: ask }, 'Delete report')); }
+  idle();
+  return wrap;
 }
 
 function download(name, text, type) {

@@ -1,6 +1,6 @@
 // Orchestrates one assessment: video scan, transcript, AI notes, AI judge, fixed grading.
 import { parseVTT, fmtTime, parseTimeRef } from './core/vtt.js';
-import { assignRoles, compactLines, chunkLines, windowText, fromAsr, shortName } from './core/transcript.js';
+import { assignRoles, compactLines, chunkLines, windowText, fromAsr, shortName, namesMatch } from './core/transcript.js';
 import { transcriptSignals, summarizeSignals } from './core/signals.js';
 import { analyzePresence, proposeE, proposeF, proposeG, resolveTeacherName } from './core/presence.js';
 import { DIMENSIONS, combineRuns } from './core/scoring.js';
@@ -30,6 +30,7 @@ export async function runAssessment(input, ui) {
   };
   const { file } = input;
   const MODELS = models();
+  const warnings = [];
 
   // ---------- Video scan (runs in parallel with the transcript work) ----------
   const scanPromise = (async () => {
@@ -128,6 +129,14 @@ export async function runAssessment(input, ui) {
     timings.transcribe = performance.now() - tt;
   }
   if (!duration) duration = segments.length ? segments[segments.length - 1].end : 0;
+  if (vttSegments && segments === vttSegments && duration) {
+    const vttEnd = vttSegments[vttSegments.length - 1].end;
+    if (vttEnd > duration + 60) {
+      const w = `The transcript runs to ${fmtTime(vttEnd)} but the video is only ${fmtTime(duration)} long. It may belong to a different recording.`;
+      warnings.push(w);
+      ui.log(w);
+    }
+  }
 
   const roleInfo = assignRoles(segments, input.teacherHint);
   const quietSpans = silences ? silences.filter((s) => s.end - s.start >= 60) : null;
@@ -178,7 +187,20 @@ export async function runAssessment(input, ui) {
   let presence = null;
   const practice = agg.activity.filter((a) => PRACTICE.has(a.activity));
   if (scan) {
-    const teacherName = resolveTeacherName({ hint: input.teacherHint, vttTeacher: roleInfo.teacher, frames: scan.frames });
+    // Names read from the video tiles should include the transcript's teacher; if none do, the
+    // transcript probably belongs to another class, so trust the video for presence.
+    const seen = [...new Set(scan.frames.flatMap((f) => [f.tileName, f.label]).filter((n) => n && n.replace(/[^A-Za-z]/g, '').length >= 4))];
+    let vttTeacher = roleInfo.teacher;
+    if (roleInfo.hasSpeakers && vttTeacher && seen.length >= 2 && !seen.some((n) => namesMatch(n, vttTeacher))) {
+      const people = [vttTeacher, ...roleInfo.students];
+      if (!seen.some((n) => people.some((p) => namesMatch(n, p)))) {
+        const w = `None of the names shown on the video (${seen.slice(0, 3).join(', ')}) appear among the transcript's speakers. Check that the transcript belongs to this recording.`;
+        warnings.push(w);
+        ui.log(w);
+      }
+      vttTeacher = null;
+    }
+    const teacherName = resolveTeacherName({ hint: input.teacherHint, vttTeacher, frames: scan.frames });
     presence = analyzePresence(scan, { teacherName, roleInfo, classStart: sig.classStart, firstSpeech: sig.firstSpeech, lastSpeech: sig.lastSpeech, practice });
   }
   const proposals = {
@@ -235,6 +257,7 @@ export async function runAssessment(input, ui) {
 
   const report = buildReport({ provider: MODELS.provider, input, duration, scan, presence, roleInfo, sig, lines, agg, proposals, runs, final, transcriptSource, language, usage, modelsUsed, timings });
   // Everything the judge saw, so the judge step can be re-run offline (npm run eval -- --rejudge).
+  report.warnings = warnings;
   report.debug = { ctx, proposals, notes, duration, playShare: playTime, classStart: sig.classStart, lastSpeech: sig.lastSpeech };
   return report;
 }
