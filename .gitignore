@@ -1,0 +1,15 @@
+node_modules/
+dist/
+public/vendor/
+.env
+.env.*
+!.env.example
+eval/labels.local.json
+eval/results/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.vtt
+.vercel
+.DS_Store

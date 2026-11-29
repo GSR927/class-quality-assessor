@@ -1,0 +1,29 @@
+{
+  "name": "class-quality-assessor",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-assets.js",
+    "dev": "node server/local.js --dev",
+    "build": "vite build",
+    "start": "node server/local.js",
+    "eval": "node eval/run-eval.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@vladmandic/face-api": "^1.7.15",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  }
+}

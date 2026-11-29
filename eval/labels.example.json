@@ -1,0 +1,17 @@
+{
+  "note": "Copy to eval/labels.local.json and fill in. video_match / vtt_match are case-sensitive parts of the file names. remarks turn the examiner's written feedback into checks on the rubric scores.",
+  "recordings": [
+    {
+      "id": "REC1",
+      "video_match": "part-of-the-video-file-name",
+      "vtt_match": "part-of-the-transcript-file-name",
+      "expected": "Good",
+      "quality": false,
+      "example_id": "good1",
+      "remarks": [
+        { "text": "good introduction", "dim": "A", "op": ">=", "value": 3 },
+        { "text": "should give homework", "dim": "E", "op": "<=", "value": 2 }
+      ]
+    }
+  ]
+}
