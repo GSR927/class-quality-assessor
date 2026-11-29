@@ -44,16 +44,16 @@ Click **Deploy**. The first build takes 1–2 minutes. When it finishes, Vercel 
 
 ## 5. Check it
 
-1. Open the address. The top-right corner should say **AI service connected**.
+1. Open the address. The top-right corner should say **Groq (free tier) · connected**.
 2. Drop a short recording (and its `.vtt` if you have one) and click **Assess class**.
 
-If it says **AI key not configured on the server**, open the project in Vercel → **Settings → Environment Variables**, check `GROQ_API_KEY`, then **Deployments → … → Redeploy**.
+If it says **Add a Groq (free tier) key under Settings**, the server has no key: open the project in Vercel → **Settings → Environment Variables**, check `GROQ_API_KEY`, then **Deployments → … → Redeploy**.
 
 ## Choosing the AI provider, and testers using their own key
 
 Under **AI provider, keys and settings** a tester picks Groq (free), Anthropic Claude, OpenAI or Google Gemini and pastes their own key. The key is kept in their browser only, sent to your Vercel function with each request and passed straight to the provider; it is never stored. A tester's key is always used instead of yours, so their testing does not use your quota. Model names can be changed in the same panel if a provider renames them.
 
-On Vercel you can add any of `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `AI_PROVIDER` to choose the default. If you add none, the app asks each tester for a key. Speech-to-text (only needed when no Zoom transcript is uploaded) always uses Groq Whisper, so testers choosing another provider also enter a free Groq key for that.
+On Vercel you can add any of `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `AI_PROVIDER` to choose the default. If you add none, the app asks each tester for a key. Speech-to-text (only needed when no Zoom transcript is uploaded) always uses Groq Whisper, with the host's `GROQ_API_KEY` or, if there is none, a free Groq key the tester enters in Settings.
 
 ## Updating
 
@@ -61,6 +61,6 @@ Every `git push` to `main` redeploys automatically.
 
 ## Limits to know
 
-- Groq free tier: about 8,000 tokens per minute and 200,000 per day per model, and about 8 hours of audio transcription per day. One class uses roughly 30–45k tokens, so plan on about 10–15 full assessments per day. When a daily limit is reached the app says so; it resets within 24 hours.
+- Groq free tier: about 8,000 tokens per minute and 200,000 per day per model, and about 8 hours of audio transcription per day. One class uses roughly 30–45k tokens, so plan on about 5–8 full assessments per day per key. When a daily limit is reached the app says so; it resets within 24 hours.
 - Vercel Hobby: functions run up to 60 s here (each AI call is one short request), and request bodies are limited to 4.5 MB; the app sends audio in chunks under 4 MB, so this is never hit.
 - The video never leaves the tester's computer; large files are fine.

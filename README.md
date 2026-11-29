@@ -1,6 +1,6 @@
 # Class Quality Assessor
 
-A web app that grades a recorded online chess class **Excellent, Good, Average or Weak**, marks **Quality issues detected** when presentation or technical problems are serious, and explains every judgement with timestamps that jump the video to the moment.
+A web app that grades a recorded online class **Excellent, Good, Average or Weak**, marks **Quality issues detected** when presentation or technical problems are serious, and explains every judgement with timestamps that jump the video to the moment.
 
 It was built for the 8x8 class-quality challenge and calibrated on ten examiner-graded recordings plus two demo sessions. Results are below, including where it still falls short.
 
@@ -13,9 +13,10 @@ It was built for the 8x8 class-quality challenge and calibrated on ten examiner-
    - examiner-style feedback ("kept 8x8 background, asks questions individually, should give HWs…");
    - a radar of the seven rubric items, each expanding into its reasoning and clickable timestamped evidence;
    - a class timeline (speech, activities, teacher video state, quiet spans, key moments) synced with the local video player;
-   - a searchable transcript, a class profile, and export to JSON, PDF (print) or a Markdown summary.
+   - a searchable transcript, a class profile, and export to JSON, PDF (named after the recording and grade) or a Markdown summary;
+   - a "Check the inputs" warning when the transcript seems to belong to another recording (it runs past the end of the video, or no on-screen name matches a speaker).
 
-Reports are kept in the browser (IndexedDB), so a refresh does not reprocess a recording.
+Reports are kept in the browser (IndexedDB), so a refresh does not reprocess a recording. The video itself is never stored: to watch along in a reopened report, open the same file again. Deleting a report asks for confirmation. Keys, the access code and model choices are remembered in the browser, and **Forget saved settings** clears them.
 
 ## How it works
 
@@ -119,7 +120,9 @@ No recordings, transcripts or student names are in this repository. API keys liv
 
 ## Known limits
 
-- Groq's free tier allows roughly 6–8 full assessments per day per key (8K tokens/minute, 200K tokens/day per model); a paid provider removes that limit.
-- Speaker names come from the Zoom transcript; without it, the judge infers who is speaking from context.
+- Groq's free tier allows roughly 5–8 full assessments per day per key (about 8K tokens/minute and 200K tokens/day per model; one class with 3 judge runs uses about 30–45K). When every model's daily limit is reached, the run stops with a message to add a fresh key or choose another provider; a paid provider removes that limit.
+- The free models read the same transcript differently from run to run, so borderline classes can change level between runs; confidence shows how far the runs agreed.
+- Speaker names come from the Zoom transcript; without it, the judge infers who is speaking from context and the teacher's name (optional field) helps find their video tile.
+- Face visibility relies on a small face detector. A very dark face is treated as poor lighting (presence 2) rather than a missing face; a face that is never found counts as not visible.
 - Background "clarity" glitches are not measured directly.
 - Links work only when the host allows cross-site downloads (direct files, Dropbox). Google Drive links usually need to be downloaded first.
