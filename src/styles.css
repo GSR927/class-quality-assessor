@@ -69,7 +69,7 @@ main { padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 80px; max-width: 1
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--ink-2); }
 .btn.small { padding: 6px 12px; font-size: 14px; }
-.field { display: grid; gap: 6px; }
+.field { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .field > span { font-weight: 600; font-size: 14px; }
 .field small { color: var(--ink-3); font-size: 13px; }
 .input {
@@ -109,9 +109,17 @@ main { padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 80px; max-width: 1
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: 13px; }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .filepick { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px 10px; background: var(--surface); position: relative; min-height: 44px; }
 .filepick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.filepick-wrap { position: relative; min-width: 0; }
+.filepick .name { flex: 1; min-width: 0; }
+.filepick-wrap .filepick { padding-right: 76px; }
+.clear-file { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 1; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: var(--radius-s); font: inherit; font-size: 13px; padding: 4px 9px; cursor: pointer; }
+.clear-file:hover { color: var(--weak); border-color: currentColor; }
+.clear-file[hidden] { display: none; }
+.saved-note { margin: 0; font-size: 13px; color: var(--ink-3, var(--ink-2)); }
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--accent, inherit); text-decoration: underline; cursor: pointer; }
 .filepick .name { font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 details.more summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
 details.more .inner { display: grid; gap: 14px; margin-top: 12px; }

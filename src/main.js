@@ -40,8 +40,10 @@ function refreshStatus() {
 refreshStatus();
 
 // ---------------------------------------------------------------- home
-async function showHome() {
+async function showHome({ keep = false } = {}) {
   state.controller?.abort();
+  // A new assessment starts empty; Cancel keeps the inputs so the run can be retried.
+  if (!keep) Object.assign(state, { file: null, vtt: null, vttName: '', teacher: '', link: '' });
   window.scrollTo(0, 0);
   clear(main);
   const err = h('p', { class: 'form-error', role: 'alert' });
@@ -56,6 +58,7 @@ async function showHome() {
     dropMeta.textContent = `${fmtBytes(f.size)} · ready`;
     err.textContent = '';
   };
+  if (state.file) setFile(state.file);
   fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -64,12 +67,23 @@ async function showHome() {
   const link = h('input', { class: 'input', type: 'url', placeholder: 'https://… direct video link or Dropbox / Drive share link', value: state.link, oninput: (e) => { state.link = e.target.value.trim(); } });
   const vttName = h('span', { class: 'name' }, state.vttName || 'Choose .vtt file');
   const vttInput = h('input', { type: 'file', accept: '.vtt,.srt,text/vtt', 'aria-label': 'Choose Zoom transcript' });
+  const vttClear = h('button', { class: 'clear-file', type: 'button', 'aria-label': 'Remove transcript', hidden: !state.vtt }, 'Remove');
+  const showVtt = () => {
+    vttName.textContent = state.vttName || 'Choose .vtt file';
+    vttName.title = state.vttName;
+    vttClear.hidden = !state.vtt;
+    renderProviderFields();
+  };
   vttInput.addEventListener('change', async () => {
     const f = vttInput.files[0];
     if (!f) return;
     state.vtt = await f.text();
     state.vttName = f.name;
-    vttName.textContent = f.name;
+    showVtt();
+  });
+  vttClear.addEventListener('click', () => {
+    state.vtt = null; state.vttName = ''; vttInput.value = '';
+    showVtt();
   });
   const teacher = h('input', { class: 'input', type: 'text', placeholder: 'e.g. as shown on the Zoom tile', value: state.teacher, oninput: (e) => { state.teacher = e.target.value.trim(); } });
   let code = '';
@@ -92,7 +106,7 @@ async function showHome() {
       h('div', { class: 'row2' },
         h('label', { class: 'field' }, h('span', null, 'Judge model'), judgeIn),
         h('label', { class: 'field' }, h('span', null, 'Notes model'), notesIn)),
-      st.provider !== 'groq'
+      st.provider !== 'groq' && !state.vtt
         ? h('label', { class: 'field' }, h('span', null, 'Groq key for transcription'), asrIn, h('small', null, 'Speech-to-text uses Groq Whisper (free). Not needed when you upload the Zoom transcript.'))
         : null].filter(Boolean)); // native append would print "null" for an empty slot
   };
@@ -124,14 +138,19 @@ async function showHome() {
   h('div', { class: 'or' }, 'or'),
   h('label', { class: 'field' }, h('span', null, 'Link to the recording'), link, h('small', null, 'The browser downloads it directly. Links that block cross-site downloads must be downloaded and dropped above.')),
   h('div', { class: 'row2' },
-    h('div', { class: 'field' }, h('span', null, 'Zoom transcript (optional)'), h('label', { class: 'filepick' }, vttInput, vttName), h('small', null, 'Skips transcription and adds speaker names.')),
+    h('div', { class: 'field' }, h('span', null, 'Zoom transcript (optional)'), h('div', { class: 'filepick-wrap' }, h('label', { class: 'filepick' }, vttInput, vttName), vttClear), h('small', null, 'Skips transcription and adds speaker names.')),
     h('label', { class: 'field' }, h('span', null, "Teacher's name (optional)"), teacher, h('small', null, 'Helps find the teacher’s video tile.'))),
   h('details', { class: 'more' }, h('summary', null, 'AI provider, keys and settings'),
     h('div', { class: 'inner' },
       h('label', { class: 'field' }, h('span', null, 'Judge runs'), runs, h('small', null, 'Agreement between runs sets the confidence.')),
       h('label', { class: 'field' }, h('span', null, 'AI provider'), providerSel, h('small', null, 'Groq is free. Claude, OpenAI and Gemini use your own paid or free-tier key and are usually more consistent judges.')),
       providerFields,
-      h('label', { class: 'field' }, h('span', null, 'Access code'), access))),
+      h('label', { class: 'field' }, h('span', null, 'Access code'), access),
+      h('p', { class: 'saved-note' }, 'Keys, the access code and model choices are remembered in this browser so you don’t retype them. ',
+        h('button', { class: 'linkish', type: 'button', onclick: () => {
+          try { Object.keys(localStorage).filter((k) => k.startsWith('cqa-')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+          refreshStatus(); showHome({ keep: true });
+        } }, 'Forget saved settings')))),
   err,
   h('div', null, go));
 
@@ -222,7 +241,7 @@ async function startRun() {
   const facts = h('div', { class: 'live-facts', 'aria-live': 'polite' });
   const log = h('div', { class: 'log', 'aria-live': 'polite' });
   const errBox = h('div');
-  const cancel = h('button', { class: 'btn ghost small', onclick: () => { controller.abort(); showHome(); } }, 'Cancel');
+  const cancel = h('button', { class: 'btn ghost small', onclick: () => { controller.abort(); showHome({ keep: true }); } }, 'Cancel');
   main.append(h('section', { class: 'running' },
     h('div', { class: 'board-wrap' }, board, legend),
     h('div', null,
