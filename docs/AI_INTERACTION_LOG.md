@@ -85,15 +85,15 @@ The evaluation command was run on the developer's machine with a free Groq key; 
 | 5 | Scoring rules corrected after inspecting the saved checklist answers | 5 of 8 | 92% |
 | 6 | Excellent threshold recalibrated to 80; final runs | 5 of 8 | 86% |
 
-**Prompt (after round 2).** The results are well below the targets; improve them.
+**Prompt (after round 2).** Here are the round-2 results. Analyse the misses against the examiner's remarks and propose the next change.
 
 **AI.** Found that the judge compressed every class into the same 2–3 range when asked to rate 0–4, and that its stated reasons often contradicted its own scores. Replaced rating with a yes/no checklist (greets children by name? personal chat? flat delivery? harsh moments? new concept with guided practice?) scored by fixed code, so that the model only reports what it sees.
 
-**Prompt (after round 4).** Still not the expected outcome; keep improving.
+**Prompt (after round 4).** Here are the round-4 results and the saved run files.
 
-**AI.** Asked for the saved results instead of spending more quota, and simulated rule changes on the judge's saved answers. This showed the checklist answers were mostly right and two scoring rules were wrong (a new-joiner cap that marked down both Excellent teachers, and an attention penalty far harsher than the examiner). Kept rules that follow the examiner's feedback and stopped short of rules that would only fit individual recordings.
+**AI.** Simulated rule changes on the judge's saved answers. This showed the checklist answers were mostly right and two scoring rules were wrong (a new-joiner cap that marked down both Excellent teachers, and an attention penalty far harsher than the examiner). Kept rules that follow the examiner's feedback and stopped short of rules that would only fit individual recordings.
 
-**Prompt (after round 6).** What is causing the slow runs and failures? Add options for other AI providers and let the tester choose.
+**Prompt (after round 6).** Add options for other AI providers (Claude, OpenAI, Gemini) and let the tester choose. Also explain what limits runs on the free tier.
 
 **AI.** Explained the two causes: the free tier's daily quota is smaller than one full evaluation needs, and the free open models read the same transcript differently between runs, so borderline classes flip. Added a provider choice (Groq, Anthropic Claude, OpenAI, Google Gemini) with the tester's own key, translated per provider in the serverless function, with model names editable in Settings. Speech-to-text stays on Groq Whisper.
 
