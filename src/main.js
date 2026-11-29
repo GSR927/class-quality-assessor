@@ -164,8 +164,8 @@ async function showHome({ keep = false } = {}) {
   const dimsList = h('ul', { class: 'checklist' }, ...DIMENSIONS.map((d) => h('li', null, h('span', { class: 'k' }, d.key), h('span', null, d.name), h('span', { class: 'w' }, `${d.weight}%`))));
   main.append(h('section', { class: 'home' },
     h('div', null,
-      h('h1', null, 'Grade a recorded chess class'),
-      h('p', { class: 'lede' }, 'The assessor watches and listens for what the examiner checks: how the class opens, whether every child gets attention, warmth, teaching, the closing routine, the 8x8 background and camera, and technical problems. You get Excellent, Good, Average or Weak, with timestamped reasons you can click to check in the video.'),
+      h('h1', null, 'Grade a recorded online class'),
+      h('p', { class: 'lede' }, 'The assessor watches and listens for what the examiner checks: how the class opens, whether every child gets attention, warmth, teaching, the closing routine, the background and camera, and technical problems. You get Excellent, Good, Average or Weak, with timestamped reasons you can click to check in the video.'),
       dimsList,
       h('p', { class: 'privacy' }, 'The video is analysed inside this browser and never uploaded. Only the transcript text and, when no transcript is given, compressed audio are sent to the AI service. Reports are saved in this browser only.')),
     form));
