@@ -86,7 +86,7 @@ async function showHome() {
     const judgeIn = h('input', { class: 'input', type: 'text', value: read(`cqa-model-judge-${st.provider}`), placeholder: cfg.judge, oninput: (e) => store(`cqa-model-judge-${st.provider}`, e.target.value.trim()) });
     const notesIn = h('input', { class: 'input', type: 'text', value: read(`cqa-model-notes-${st.provider}`), placeholder: cfg.notes[0], oninput: (e) => store(`cqa-model-notes-${st.provider}`, e.target.value.trim()) });
     const asrIn = h('input', { class: 'input', type: 'password', autocomplete: 'off', value: read('cqa-key-groq-asr'), placeholder: 'gsk_… (only needed without a .vtt)', oninput: (e) => store('cqa-key-groq-asr', e.target.value.trim()) });
-    clear(providerFields).append(
+    clear(providerFields).append(...[
       h('label', { class: 'field' }, h('span', null, `${cfg.label} API key`), keyIn,
         h('small', null, 'Kept only in this browser and sent only to this app’s server, which passes it to the provider. Get one at ', h('a', { href: cfg.keyUrl, target: '_blank', rel: 'noopener' }, new URL(cfg.keyUrl).host), '.')),
       h('div', { class: 'row2' },
@@ -94,7 +94,7 @@ async function showHome() {
         h('label', { class: 'field' }, h('span', null, 'Notes model'), notesIn)),
       st.provider !== 'groq'
         ? h('label', { class: 'field' }, h('span', null, 'Groq key for transcription'), asrIn, h('small', null, 'Speech-to-text uses Groq Whisper (free). Not needed when you upload the Zoom transcript.'))
-        : null);
+        : null].filter(Boolean)); // native append would print "null" for an empty slot
   };
   const providerSel = h('select', { class: 'input', id: 'provider-select', onchange: (e) => { store('cqa-provider', e.target.value); renderProviderFields(); refreshStatus(); } },
     ...Object.entries(PROVIDERS).map(([id, p]) => h('option', { value: id, selected: settings().provider === id }, p.label)));
